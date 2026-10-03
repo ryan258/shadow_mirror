@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-
 set -euo pipefail
-
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TEMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TEMP_DIR"' EXIT
-
-mkdir -p "$TEMP_DIR/bin" "$TEMP_DIR/config/shadow_mirror/synthesis"
-printf '#!/usr/bin/env bash\nexit 130\n' > "$TEMP_DIR/bin/fzf"
-chmod +x "$TEMP_DIR/bin/fzf"
-printf 'A synthesis.\n' > "$TEMP_DIR/config/shadow_mirror/synthesis/entry_20260711_180000.md"
-
-printf '1' | PATH="$TEMP_DIR/bin:$PATH" XDG_CONFIG_HOME="$TEMP_DIR/config" PAGER=cat \
-    "$PROJECT_DIR/bin/shadow-mirror" --review >/dev/null
+TEST_DIR="$(mktemp -d)"
+trap 'rm -rf "$TEST_DIR"' EXIT
+export XDG_CONFIG_HOME="$TEST_DIR/config"
+export PYTHONDONTWRITEBYTECODE=1
+CLI="$PROJECT_DIR/bin/shadow-mirror"
+unset OPENROUTER_API_KEY OPENROUTER_BASE_URL OPENROUTER_MODEL
+printf 'Full piped thought, including a leading 1.' | "$CLI" e > "$TEST_DIR/output"
+"$CLI" s >> "$TEST_DIR/output"
+"$CLI" raw > "$TEST_DIR/raw"
+[[ "$(cat "$TEST_DIR/raw")" == 'Full piped thought, including a leading 1.' ]]
+"$CLI" find 'piped thought' > "$TEST_DIR/search"
+[[ -s "$TEST_DIR/search" ]]
+"$CLI" b > "$TEST_DIR/brief"
+"$CLI" x --confirm > "$TEST_DIR/export"
+"$CLI" --doctor > "$TEST_DIR/doctor"
+ln -s "$CLI" "$TEST_DIR/short-command"
+"$TEST_DIR/short-command" --help > /dev/null
+printf 'CLI smoke checks passed.\n'
