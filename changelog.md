@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — 2026-10-03
+
+- Reworked capture, storage, and jobs for private files, unique IDs, atomic output, preserved drafts, explicit state, and idempotent serialized processing.
+- Replaced external runtime packages with a bounded standard-library compatible API client; capture works without provider setup.
+- Added neutral versioned reflections, output/source validation, bounded asynchronous themes, and genuine Yellow summaries.
+- Added short `sm` commands, voice-friendly energy input, content search, corrections, and selected-entry briefs with previewed local export.
+- Added explicit capture/local/remote modes, destination acknowledgement, backup/isolated restore, scoped deletion, and local diagnostics.
+- Reconciled architecture, privacy, data contracts, agent instructions, and evidence claims. Existing legacy files remain preserved.
+- Fixed shared test-fixture context-manager setup and cleanup; all 40 Python regression tests pass in 0.263 seconds.
+- Fixed non-interactive redirected output and energy prompting for CLI search (`sm find`).
+- Verified offline check suite (`tests/check.sh`), covering unit tests and shell CLI smoke checks. Live-provider requests and on-device accessibility checks remain separate/optional.
+
+Older entries below describe historical implementation claims and should not be read as verification of the current revision.
+
+
 ## 2026-07-11
 
 ### Added

@@ -1,57 +1,40 @@
-# **SHADOW MIRROR: 12-Week MVP Development Roadmap**
+# Shadow Mirror — bounded next actions
 
-## **BLUF**
+This roadmap records implementation separately from verification. It is not a 12-week checklist implying completed user validation.
+The primary user is Ryan; ordinary operation must minimize typing, remembered flags, and repeated setup decisions.
 
-This is the execution plan for the Shadow Mirror MVP. It operates as a local, terminal-native environment situated at `~/.config/shadow_mirror/`. The development process itself must follow the "Constraint-to-Catalyst" philosophy: build in small, high-signal bursts. **If your energy is Red, pause development.** The timeline is a framework, not a deadline.
+| Work | Implementation status | Evidence / remaining checks |
+| --- | --- | --- |
+| Unique capture IDs; private storage; preserved drafts | Implemented in current working tree | Verified passing in check.sh (40 Python tests + CLI smoke checks). |
+| Atomic completion; single-worker queue; truthful status; safe retries | Implemented | Verified passing in check.sh; actual device dispatch timing remains unmeasured. |
+| Neutral reflection; schema/quote validation; bounded patterns | Implemented | Verified passing in check.sh; chosen-provider behavior and content review remain optional next checks. |
+| Yellow summaries; read-only review; content search | Implemented | Verified passing in check.sh; screen-reader/dictation interaction on device remains unconfirmed. |
+| Short commands and latest-entry defaults | Implemented | Verified passing in check.sh; try the daily flow with Ryan's aliases/text expanders. |
+| Corrections; selected briefs; previewed local exports | Implemented | Verified passing in check.sh; assess usefulness at an appointment if desired. |
+| Capture/local/remote modes; configuration acknowledgement | Implemented | Verified passing in check.sh; verify any chosen local server's own behavior separately. |
+| Backup, isolated restore, deletion scope | Implemented | Verified passing in check.sh (synthetic round-trip and malicious-archive tests). |
+| Documentation reconciliation and source contracts | Updated | Verified inline with passing check.sh suite and implementation state. |
 
-## **Phase 1: Foundation & Data Structures (Weeks 1-2)**
+## Verification and next actions
 
-**Goal:** Establish the directory scaffolding and core data structures.
+The full offline verification suite passes cleanly:
 
-- [x] **Initialize Local Environment:** Create `~/.config/shadow_mirror/` and subdirectories (`audio/`, `raw/`, `synthesis/`, `logs/`).
-- [x] **Define Stack:** Pure Bash scripting for the UI/UX layer, orchestrating lightweight Python helpers for external APIs.
-- [x] **Frictionless Auth:** None required. Operates implicitly on the local `$USER` session.
-- [x] **Data Storage Design:**
-  - `entries.csv`: Metadata registry (Dates, Spoons, Trigger Summary).
-  - `raw/`: Raw text entries (pasted from Superwhisper).
-  - `synthesis/`: Markdown files containing the AI-processed Hegelian dialectic.
+```bash
+bash tests/check.sh
+```
 
-## **Phase 2: The Fog-Proof Input Pipeline (Weeks 3-5)**
+This gate runs shell syntax checks, the 40-test Python regression suite (`tests/test_process.py`), CLI smoke tests (`tests/test_cli.sh`), and `git diff --check`.
+After offline checks pass, any live-provider request should use a synthetic thought and the user's deliberately chosen provider.
+Measure post-capture dispatch on the actual device before claiming subsecond performance. Passing offline checks does not validate clinical output.
 
-**Goal:** Build the terminal voice-first capture system using Superwhisper.
+## Keep optional
 
-- [x] **CLI Capture:** `shadow-mirror --entry` command that reads piped/pasted text until EOF.
-- [x] **OpenRouter Integration:** Python script to pull `OPENROUTER_API_KEY` from `~/.config/shadow_mirror/.env`.
-- [x] **Raw Semantic Parsing:** Route the text to an LLM (e.g. `openai/gpt-4o`) to generate the Hegelian Synthesis.
-- [x] **Self-Test (The Fog Test):** During a fatigue window, invoke the command, paste text via Superwhisper hotkey, and press `Ctrl+D`. The terminal must handle everything seamlessly.
+A short clinician-discussion pilot and accessibility observations may improve personal usefulness. They are not commercial release gates.
+A distribution license and private security-contact channel are owner decisions if the repository is distributed more broadly.
+There is no new legal/compliance project attached to personal use.
 
-## **Phase 3: The Mirror Engine / Backend AI (Weeks 6-8)**
+## Deferred until requested and justified
 
-**Goal:** Implement the Hegelian dialectic processing and Jungian pattern recognition via CLI commands.
-
-- [x] **Prompt Engineering (Dialectic):** Develop the strict system prompt that forces the AI to output:
-  - Thesis: The user's stated trigger.
-  - Antithesis: The projected shadow or unacknowledged insecurity.
-  - Synthesis: The actionable, compassionate integration.
-- [x] **Pattern Recognition (grep/fzf):** Implement local file search utilizing grep/fzf or a lightweight semantic search script over the markdown files to identify psychological loops.
-- [x] **Asynchronous Processing:** Run API calls in background subshells (`&`) so the terminal returns to the prompt immediately, notifying the user via a log or specific file when the synthesis is ready.
-
-## **Phase 4: Energy-Gated CLI (Weeks 9-11)**
-
-**Goal:** Build the terminal interface that actively protects the user when capacity is low.
-
-- [x] **Energy Prompt:** An initial bash prompt upon invocation: `[1] Green, [2] Yellow, or [3] Red day?`
-- [x] **State-Based Rendering:**
-  - _Red Day:_ Script strictly limits output. Acknowledges receipt of voice input and exits immediately.
-  - _Yellow Day:_ Prints a single, bite-sized paragraph summarizing past insights.
-  - _Green Day:_ Opens `$EDITOR` or uses `fzf`/`less` to allow full review of dialectic breakdowns.
-
-## **Phase 5: Refinement & Hardening (Week 12)**
-
-**Goal:** Prove the constraint-to-catalyst hypothesis with daily usage.
-
-- [x] **Onboarding Text:** Write a clean, zero-judgment terminal `shadow-mirror --help` output.
-- [x] **Telemetry:** Keep a local `$XDG_STATE_HOME` or `logs/` file of session completions to track usability.
-- [x] **Refine UX:** Polish the `read`/`echo` flows to minimize text clutter on the screen.
-
-**Development Protocol Reminder:** Treat your own energy as finite. Use your triage system to determine if you have the capacity to build today.
+Jungian or other reflection-style presets; structured exercises; digest variants; embeddings; MCP archive exposure;
+practice integrations; multiple-patient operation; diagnostic/screening instruments; cloud sync; web/mobile clients.
+The neutral reflection and selected brief are the current scope. Do not add these capabilities to close a checklist.

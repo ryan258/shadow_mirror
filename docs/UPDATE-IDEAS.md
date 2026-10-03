@@ -1,71 +1,42 @@
-# UPDATE-IDEAS: Shadow Mirror Review & Improvement Proposals
+# October 3 review — issue disposition
 
-**Date:** 2026-07-11
-**Filter applied:** Every proposal was checked against the Fog Test, Zero Judgment UI, and async-latency rules. Completed work is retained here as a checked-off record and detailed in [changelog.md](../changelog.md).
+The July review's “P0/P1/P2 complete” language was too strong. This ledger describes the new implementation, not passing-test evidence.
+All changes below are in the working tree. The full offline check suite (`bash tests/check.sh`),
+including all 40 Python unit tests and shell CLI smoke checks (`tests/test_cli.sh`), passes cleanly.
+Live-provider behavior, physical device dispatch timing, and accessibility validation remain separate unmeasured checks.
 
----
-
-## BLUF
-
-P0, P1, and P2 are complete. The tool now has reliable background processing, loop-aware synthesis and review, a simple installation path, local-model support, and a documented flat-file data contract. P3 remains deliberately deferred until real use demonstrates the need.
-
-## Completed
-
-### P0 — Correctness & Trust
-
-- [x] **0.1 Silent background failure** — markers, `--status`, and calm entry-time notice.
-- [x] **0.2 No retry path for failed syntheses** — background `--retry` command.
-- [x] **0.3 Portable script resolution** — supports macOS and symlinked installation paths.
-- [x] **0.4 Optional `fzf`** — review falls back to the newest synthesis in `$PAGER`.
-- [x] **0.5 Interrupted entry capture** — Ctrl+C preserves and processes partial input.
-- [x] **0.6 API timeout** — 120-second timeout with two retries.
-- [x] **0.7 Tolerant trigger-summary parsing** — accepts common markdown wrappers.
-
-### P1 — Pattern Recognition
-
-- [x] **1.1 Loop-aware synthesis** — last 20 trigger summaries provide reference-only context.
-- [x] **1.2 Green-day pattern surfacing** — `--patterns` names up to three recurring themes.
-
-### P2 — Adoption & Professional Polish
-
-- [x] **2.1 Installation path** — `requirements.txt`, `.env.example`, `install.sh`, and README instructions.
-- [x] **2.2 External system prompt** — operator-editable `prompt.md` seeded from `prompts/synthesis.md`.
-- [x] **2.3 Local/private model support** — configurable OpenAI-compatible base URL and Privacy Mode docs.
-- [x] **2.4 Red-day language** — holding-mirror message replaces denial framing.
-- [x] **2.5 ShellCheck and processor smoke test** — clean lint plus stdlib regression coverage.
-- [x] **2.6 Data contract** — telemetry header and [DATA-FORMAT.md](DATA-FORMAT.md).
-- [x] **2.7 Unused audio scaffold** — removed in favor of OS-level dictation input.
-
----
-
-## P3 — Optional Depth (dogfood before starting)
-
-### 3.1 MCP server for the entry archive
-
-Expose the synthesis archive as a read-only MCP server (`search_entries`, `get_entry`, `get_trigger_history`) so the operator's own agent sessions can reference shadow-work history.
-
-**Hold because:** it serves an audience beyond the operator. Add only once core usage is established.
-
-### 3.2 Weekly digest (`--digest`)
-
-One LLM call over a week's syntheses producing a five-line Markdown digest. Add only if `--patterns` proves insufficient.
-
-### 3.3 Semantic search over syntheses
-
-Embeddings plus a local vector index. Defer until full-text review demonstrably fails on a real archive.
-
----
-
-## Rejected (do not resurrect without new evidence)
-
-| Idea | Why rejected |
+| Finding | Implemented response |
 | --- | --- |
-| TUI dashboard (charts, spoons trends) | Fails Fog Test and Zero Judgment — trend lines become guilt metrics. |
-| Streak / consistency tracking | Explicitly banned by Zero Judgment UI. |
-| Desktop notifications when synthesis completes | An interruption engine pointed at someone managing energy. |
-| Web UI / mobile app | Architecture explicitly forbids web frameworks; terminal-native is the identity. |
-| Direct in-tool audio recording (`ffmpeg` + Whisper API) | Superwhisper already solves capture better at the OS layer. |
-| Multi-user support / cloud sync | Single-operator local tool by design; auth is the `$USER` session. |
-| Interactive config wizard | Violates the no-interactive-auth rule; `.env.example` and `install.sh` cover setup. |
+| Same-second overwrite | Timestamp plus random ID; exclusive raw-file creation. |
+| Yellow full-content leak | Dedicated bounded summary; no fzf/editor preview path. Legacy full text is withheld on Yellow. |
+| False “still processing” | Persisted job states, worker-lock evidence, abandoned-job reconciliation. |
+| Repeated retry / CSV duplication | Idempotent queue/complete handling, one worker, derived index replaced atomically. |
+| Empty accepted reflection | Strict JSON fields and final output checks, including exact source quotation. |
+| Unhandled initialization/provider errors | Worker boundary and sanitized failure codes; no provider error-body logging. |
+| Partial output publication | Atomic output replacement followed by authoritative completion record/hash. |
+| Weak permissions | Private umask, explicit modes, symlink rejection, existing-file repair command. |
+| Blocking/unbounded patterns | Background queue, 20-source/12,000-character budget, omission count, source-linked themes. |
+| Generated history promoted into instructions | Original-only source selection; journal data stays in user messages; no recursive AI-summary memory. |
+| Piped text consumed as energy | Noninteractive Yellow default; energy prompt only for interactive input. |
+| Filename-only search / optional-tool dependence | Standard-library content search and read-only numbered review. |
+| Retry rewrites capture energy | Capture metadata persisted independently and reused. |
+| Interrupted/error capture silently processed | Partial draft state; no automatic transmission; explicit process action. |
+| Mutable outputs without provenance | Hash-checked outputs, separate corrections, review feedback, preserved prior output revisions. |
+| Stale custom prompt after upgrade | Old prompt preserved but inactive; current neutral prompt version/hash snapshotted. |
+| Unpinned dependencies / fragile venv | Removed third-party runtime dependencies; Python 3.10+ standard-library transport; existing command names preserved. |
+| Logs and privacy overclaims | No new raw error/telemetry logs; explicit local/remote data flow and backup limitations. |
+| Forced projection/insecurity explanation | Neutral default, tentative perspectives, optional next step, source excerpt, no therapeutic claim. |
+| No way to disagree | `sm no`, `sm yes`, `sm c`; rejected entries omitted from future themes. |
+| No professional-facing artifact | User-selected original-first brief; optional accepted reflections; preview before local export. |
+| Missing data lifecycle | Snapshot backup, validated isolated restore, scoped local deletion with dependent artifacts. |
+| High input burden | `sm` alias, daily short codes, latest-entry defaults, word/letter energy input. |
+| Documentation inconsistencies | Canonical architecture/data contracts, updated README/brief/roadmap, preserved generated agent appendices. |
 
-_"I didn't choose this. I chose to keep creating anyway."_
+## Deliberate boundaries
+
+This is a personal accessibility tool. Clinical evaluation, provider agreements, license selection, and a private security-reporting destination
+cannot be established through code changes. They are not claimed complete or imposed as prerequisites for Ryan's personal use.
+No real journal data or provider was accessed during implementation; no install, migration of Ryan's archive, commit, push, or deployment occurred.
+
+Optional reflection styles, screening, multiple-patient use, enterprise integrations, semantic search, and MCP remain separate scope decisions.
+No automatic semantic safety classifier or crisis monitoring was added. Prompt instructions and structural checks are limited safeguards.
