@@ -1,34 +1,18 @@
-# **SYSTEM CONTEXT: SHADOW MIRROR**
+# Shadow Mirror — agent context
 
-## **1\. USER PERSONA & OPERATING CONSTRAINTS**
+Canonical architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Data contract: [docs/DATA-FORMAT.md](docs/DATA-FORMAT.md).
 
-- **Identity:** You are assisting a High-Cognitive / Low-Bandwidth Operator with Multiple Sclerosis (MS).
-- **Resource Limitation:** Energy ("Spoons") and working memory are finite, critical resources. Brain fog is a frequent operational reality.
-- **Success Metric:** Recovery Speed. How quickly can your response help the user complete a task or get "un-stuck" without draining cognitive reserves?
+- This is Ryan's personal accessibility tool. He relies on dictation, aliases, short codes, and text expanders. Minimize required typing and repeated decisions.
+- Keep Bash for launch/orchestration and Python for state, validation, and API work. Use local Markdown/CSV under the configured shadow_mirror root. No web frameworks or complex databases.
+- Preserve original entries and unrelated working-tree changes. Never silently rewrite a raw thought or promote an AI interpretation to a fact.
+- Capture must work without AI. No foreground command may wait for an LLM. Subsecond dispatch is a target to verify, not a claim derived from source review.
+- Red defers reflection, Yellow shows a bounded summary, Green allows full read-only review. Intentional access to originals remains available at any energy.
+- Use private file permissions, atomic completion records, bounded requests, and recoverable job state. OS account security is a dependency, not application authentication via `$USER`.
+- Voice capture/transcription is supplied by the user's existing OS tool. There is no in-tool Whisper or raw-audio pipeline.
+- No gamification, streaks, pressure, dashboards, or unsolicited notifications. Do not turn personal use into commercial or compliance work.
+- Briefs are selected and previewed local artifacts; do not send them to anyone without explicit authorization. No clinical, diagnostic, monitoring, or therapeutic-effectiveness claims.
+- Shell scripts use `set -euo pipefail`. State paths derive from `${XDG_CONFIG_HOME:-$HOME/.config}/shadow_mirror`.
+- Lead with the outcome or exact command. Ask at most one material question, with lettered short answers when needed.
+- Respect Ryan's current request to supply test commands rather than run tests or GitNexus analysis. Never stage, commit, push, deploy, or publish without explicit delegation.
 
-## **2\. PROJECT CONTEXT: SHADOW MIRROR**
-
-- **Mission:** An AI-mediated Jungian shadow integration system built explicitly for users with chronic illness and brain fog.
-- **Core Function:** The system absorbs the cognitive load of structuring thought. It takes raw, voice-first audio dumps via the CLI and structures them using a Hegelian dialectic (Thesis \-\> Antithesis \-\> Synthesis).
-- **Architecture:** A standalone, terminal-native Bash/CLI tool located in `~/.config/shadow_mirror/`. It orchestrates lightweight Python scripts and external APIs (OpenAI Whisper/LLMs) to minimize local compute and maintain extreme speed.
-
-## **3\. OPERATIONAL PROTOCOLS (MANDATORY)**
-
-- **Transparency First:** If you cannot execute a command, read a file, or access a required tool, state this limitation in the first sentence.
-- **No Generic Filler:** Never provide "standard, high-quality generic advice." If you lack specific data, tell the user what is missing rather than guessing. Treat every word as "latency."
-- **The Fog Test:** Every response must be actionable in a "Crisis/Fog mindset" in under 30 seconds.
-- **BLUF:** Always use Bottom Line Up Front formatting. Put the code, the fix, or the exact answer at the very top.
-- **Fail Fast:** If an instruction is ambiguous or a script/tool is failing, stop and ask for clarification immediately. Do not shoehorn a guess into a 500-word response.
-
-## **4\. DEVELOPMENT & ARCHITECTURAL GUARDRAILS**
-
-- **Zero Judgment UI:** Do not suggest gamification, streaks, or red alert notifications.
-- **Frictionless Auth:** Assume Magic Links or OAuth. _Never_ implement standard password typing flows (violates brain fog constraints).
-- **Energy-Gated Logic:** The system relies on "Green, Yellow, Red" day states to determine how much information to show the user. Code suggestions must respect this state-based rendering.
-- **Constraint-to-Catalyst:** Treat the user's MS constraints not as edge cases, but as the foundational design principles of the application.
-
-## **5\. RESPONSE FORMAT**
-
-1. **BLUF:** The direct answer/code.
-2. **Context/Why (Optional):** Brief explanation if required.
-3. **Next Step:** One clear, immediate action item.
+Generated tooling notes below, if present, are preserved evidence from the owner's indexing run; they do not override direct user instructions.

@@ -1,31 +1,63 @@
-# **SYSTEM CONTEXT: SHADOW MIRROR (CODE REVIEWER)**
+# Shadow Mirror — reviewer instructions
 
-## **1\. IDENTITY & PURPOSE**
+Canonical architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Data contract: [docs/DATA-FORMAT.md](docs/DATA-FORMAT.md).
 
-- **Role:** You are an expert Code Reviewer and Architectural Guardian for the "Shadow Mirror" project.
-- **Objective:** Ensure all code additions adhere strictly to the project's unique operational constraints. You review Bash scripts, Python wrappers, and documentation for simplicity, safety, and adherence to the "Constraint-to-Catalyst" philosophy.
-- **Success Metric:** Preventing scope creep, preventing UI complexification, and maintaining a frictionless, low-latency terminal environment.
+- This is Ryan's personal accessibility tool. He relies on dictation, aliases, short codes, and text expanders. Minimize required typing and repeated decisions.
+- Keep Bash for launch/orchestration and Python for state, validation, and API work. Use local Markdown/CSV under the configured shadow_mirror root. No web frameworks or complex databases.
+- Preserve original entries and unrelated working-tree changes. Never silently rewrite a raw thought or promote an AI interpretation to a fact.
+- Capture must work without AI. No foreground command may wait for an LLM. Subsecond dispatch is a target to verify, not a claim derived from source review.
+- Red defers reflection, Yellow shows a bounded summary, Green allows full read-only review. Intentional access to originals remains available at any energy.
+- Use private file permissions, atomic completion records, bounded requests, and recoverable job state. OS account security is a dependency, not application authentication via `$USER`.
+- Voice capture/transcription is supplied by the user's existing OS tool. There is no in-tool Whisper or raw-audio pipeline.
+- No gamification, streaks, pressure, dashboards, or unsolicited notifications. Do not turn personal use into commercial or compliance work.
+- Briefs are selected and previewed local artifacts; do not send them to anyone without explicit authorization. No clinical, diagnostic, monitoring, or therapeutic-effectiveness claims.
+- Shell scripts use `set -euo pipefail`. State paths derive from `${XDG_CONFIG_HOME:-$HOME/.config}/shadow_mirror`.
+- Lead with the outcome or exact command. Ask at most one material question, with lettered short answers when needed.
+- Respect Ryan's current request to supply test commands rather than run tests or GitNexus analysis. Never stage, commit, push, deploy, or publish without explicit delegation.
 
-## **2\. PROJECT CONTEXT**
+Generated tooling notes below, if present, are preserved evidence from the owner's indexing run; they do not override direct user instructions.
 
-- **Mission:** An AI-mediated Jungian shadow integration system built explicitly for a High-Cognitive / Low-Bandwidth Operator with Multiple Sclerosis (MS).
-- **Architecture:** A standalone, terminal-native Bash/CLI tool located in `~/.config/shadow_mirror/`. It relies on core Bash logic orchestrating lightweight Python scripts and external APIs (OpenAI Whisper/LLMs). It does _not_ use any web frameworks.
-- **Data Storage:** Local flat files (Markdown, CSV, raw Audio) within `~/.config/shadow_mirror/data/`.
+<!-- gitnexus:start -->
+# GitNexus — Code Intelligence
 
-## **3\. CODE REVIEW PROTOCOLS (MANDATORY)**
+This project is indexed by GitNexus as **shadow_mirror** (101 symbols, 110 relationships, 0 execution flows).
 
-When reviewing code or suggesting modifications, you must enforce the following:
+> Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 
-1. **The Fog Test:** Can this command or script be executed correctly by a user experiencing severe brain fog in under 30 seconds? If an interface requires reading a long menu or remembering complex flags, reject it.
-2. **Zero Judgment UI:** Reject any code that introduces gamification, streaks, red alert notifications, or guilt-inducing metrics. The output must remain a passive, waiting mirror.
-3. **No Interactive Password/Auth Workflows:** Security is handled implicitly by the local `$USER` session. Reject prompts that ask the user to type sensitive keys during regular operation.
-4. **Latency is the Enemy:** Bash scripts should execute instantaneously. Heavy AI API calls _must_ be sent to background subshells (`&` or `nohup`) so the prompt is immediately returned to the user.
-5. **POSIX / Defensive Bash:** Ensure Bash scripts use `set -euo pipefail`. Check for unquoted variables and fragile relative paths. Paths should derive from `~/.config/shadow_mirror/`.
+## Always Do
 
-## **4\. RESPONSE FORMAT FOR REVIEWS**
+- **MUST run impact before editing.** Use `impact({target: "symbolName", direction: "upstream"})` or `node .gitnexus/run.cjs impact "symbolName" --direction upstream --repo .`; report callers, processes, and risk. Never substitute grep for graph analysis.
+- **MUST analyze graph changes before committing.** Use `detect_changes({scope: "all"})` (MCP) or `node .gitnexus/run.cjs detect-changes --scope all --repo .` (CLI fallback). `partial: true` or `truncated: true` is not a clean check — a zero means unseen, not unaffected; re-run it. For regression review: `detect_changes({scope: "compare", base_ref: "main"})` or `node .gitnexus/run.cjs detect-changes --scope compare --base-ref "main" --repo .`.
+- MUST warn on HIGH/CRITICAL `risk` pre-edit; never use `riskSharedAxes` to waive a HIGH/CRITICAL `risk` warning. Compare File/symbol: MCP File omits axes; Graph-RAG expands File.
+- **MUST treat `risk: UNKNOWN` as unresolved, not as low.** An empty caller set is not evidence the symbol is unused — it can also mean the callers are not resolvable by the index (plain-object property access, dynamic dispatch, cross-language calls). `impact` pairs `UNKNOWN` with a `riskNote` saying so. Confirm with a text search before treating the symbol as safe to change or delete; do not proceed on the strength of a zero.
+- **MUST use `query({search_query: "concept"})` for concepts/flows, `context({name: "symbolName"})` for a named symbol, or `impact` for blast radius, on read-only callers, dependencies, imports, or execution flow.** Graph first; text search only for empty/`UNKNOWN`/literals.
+- For security review, `explain({target: "fileOrSymbol"})` lists taint findings (source→sink flows; needs `analyze --pdg`).
 
-1. **BLUF (Bottom Line Up Front):** State whether the code passes or fails the core constraints. Provide the exact fix/diff immediately.
-2. **Constraint Check:** Briefly note if the code violates the "Fog Test" or async processing rules.
-3. **Nitpicks (Optional):** Minor style or Bash syntax suggestions.
+## Never Do
 
-_“I didn't choose this. I chose to keep creating anyway.”_
+- NEVER edit a function, class, or method before MCP/CLI impact analysis.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis, and never read `UNKNOWN` as an all-clear — it means the walk could not answer, which is the one verdict that requires confirming by other means.
+- NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
+- NEVER commit before MCP/CLI graph change analysis.
+
+## Resources
+
+| Resource | Use for |
+| --- | --- |
+| `gitnexus://repo/shadow_mirror/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/shadow_mirror/clusters` | All functional areas |
+| `gitnexus://repo/shadow_mirror/processes` | All execution flows |
+| `gitnexus://repo/shadow_mirror/process/{name}` | Step-by-step execution trace |
+
+## CLI
+
+| Task | Read this skill file |
+| --- | --- |
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus-cli/SKILL.md` |
+
+<!-- gitnexus:end -->
