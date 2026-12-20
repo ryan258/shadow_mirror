@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ID_PATTERN = re.compile(r"\d{8}_\d{6}(?:_[a-f0-9]{12})?\Z")
+DELETION_JOURNAL = 'data/deletion.json'
 FIELDS = (
     'schema', 'id', 'kind', 'created_at', 'generated_at', 'spoons', 'state', 'updated_at',
     'error', 'attempts', 'raw_hash', 'output_hash', 'summary', 'review',
@@ -28,6 +29,10 @@ class StorageError(Exception):
 
 
 class BusyError(StorageError):
+    pass
+
+
+class ReadLimitError(StorageError):
     pass
 
 
@@ -54,6 +59,13 @@ def plain(text):
     return ''.join(c for c in text if c in '\n\t' or not (ord(c) < 32 or 127 <= ord(c) <= 159))
 
 
+def markdown_text(text):
+    """Keep archive content literal when rendered as Markdown."""
+    text = re.sub(r'([\\`*_{}\[\]<>~])', r'\\\1', plain(text))
+    text = re.sub(r'^( {0,3})([#=+\-|])', r'\1\\\2', text, flags=re.MULTILINE)
+    return re.sub(r'^( {0,3}\d{1,9})([.)])(?=\s)', r'\1\\\2', text, flags=re.MULTILINE)
+
+
 def csv_text(fields, rows):
     stream = io.StringIO(newline='')
     writer = csv.DictWriter(stream, fieldnames=fields, extrasaction='ignore')
@@ -62,20 +74,31 @@ def csv_text(fields, rows):
     return stream.getvalue()
 
 
-def read_text(path, limit=4_100_000):
+def open_ordinary(path):
     if path.is_symlink():
         raise StorageError('Symbolic links are not supported inside the archive.')
-    with path.open('r', encoding='utf-8') as handle:
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise StorageError('Expected an ordinary archive file.')
+        return os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def read_text(path, limit=4_100_000):
+    with open_ordinary(path) as source, io.TextIOWrapper(source, encoding='utf-8') as handle:
         value = handle.read(limit + 1)
     if len(value) > limit:
-        raise StorageError('File exceeds the supported read limit; original preserved.')
+        raise ReadLimitError('File exceeds the supported read limit; original preserved.')
     return value
 
 
 def atomic_write(path, text):
     if path.is_symlink():
         raise StorageError('Refusing to replace a symbolic link.')
-    descriptor, temporary = tempfile.mkstemp(prefix='.pending-', dir=path.parent)
+    descriptor, temporary = tempfile.mkstemp(prefix=f'.pending-{path.name}-', dir=path.parent)
     try:
         with os.fdopen(descriptor, 'w', encoding='utf-8', newline='') as handle:
             os.fchmod(handle.fileno(), 0o600)
@@ -83,14 +106,18 @@ def atomic_write(path, text):
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary, path)
-        directory = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
+        sync_directory(path.parent)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+
+
+def sync_directory(path):
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
 
 
 class Store:
@@ -102,14 +129,14 @@ class Store:
             raise StorageError('XDG_CONFIG_HOME must be absolute.')
         # Reject redirects before creating/chmodding anything through them.
         if self.root.is_symlink():
-            raise StorageError('Archive root must not be a symbolic link.')
+            raise StorageError(f'Archive root must be an ordinary directory. Check {plain(str(self.root))}.')
         self.root = self.root.parent.resolve() / self.root.name
         for name in ('', 'raw', 'synthesis', 'logs', 'data', 'data/records',
                      'data/locks', 'data/prompts', 'data/corrections', 'data/revisions', 'data/exports',
                      'data/backups', 'data/restores'):
             path = self.root / name
             if path.is_symlink():
-                raise StorageError('Archive directories must not be symbolic links.')
+                raise StorageError(f'Archive directory must be an ordinary directory. Check {plain(str(path))}.')
             path.mkdir(parents=True, exist_ok=True, mode=0o700)
             path.chmod(0o700)
 
@@ -147,6 +174,10 @@ class Store:
                 return False
         except BusyError:
             return True
+
+    def deletion_pending(self):
+        path = self.root / DELETION_JOURNAL
+        return path.is_symlink() or path.exists()
 
     def load(self, entry_id):
         try:
@@ -189,8 +220,12 @@ class Store:
             try:
                 rows.append(self.load(path.stem))
             except StorageError:
-                damaged.append(path.stem)
+                damaged.append(plain(path.stem).replace('\n', '?').replace('\t', '?'))
         return sorted(rows, key=lambda row: (row['created_at'], row['id'])), damaged
+
+    def original_ids(self):
+        return sorted(path.stem[6:] for path in (self.root / 'raw').glob('entry_*.txt')
+                      if ID_PATTERN.fullmatch(path.stem[6:]) and not path.is_symlink() and path.is_file())
 
     def verified_output(self, row):
         if row['state'] != 'complete':
@@ -212,51 +247,72 @@ class Store:
 
     def import_legacy(self):
         """Metadata only: no original rewriting and no automatic model requests."""
-        energy = {}
-        old_csv = self.path('data/entries.csv')
-        if old_csv.exists():
-            try:
-                for row in csv.DictReader(io.StringIO(read_text(old_csv))):
-                    if row.get('spoons') in {'Red', 'Yellow', 'Green'}:
-                        energy[row.get('timestamp', '')] = row['spoons']
-            except (OSError, UnicodeError, csv.Error, StorageError):
-                pass
+        present = {path.stem for path in (self.root / 'data/records').glob('*.csv')}
         ids = {p.stem[6:] for directory, suffix in [('raw', '.txt'), ('synthesis', '.md')]
-               for p in (self.root / directory).glob('entry_*' + suffix)}
-        for entry_id in sorted(ids):
-            if not ID_PATTERN.fullmatch(entry_id) or self.record_path(entry_id).exists():
-                continue
+               for p in (self.root / directory).glob('entry_*' + suffix)
+               if ID_PATTERN.fullmatch(p.stem[6:]) and p.stem[6:] not in present}
+        legacy = sorted(entry_id for entry_id in ids if len(entry_id) == 15)
+        unresolved = sorted(ids - set(legacy))
+        if not legacy:
+            return unresolved
+        energy = {}
+        try:
+            for row in csv.DictReader(io.StringIO(read_text(self.path('data/entries.csv')))):
+                if row.get('spoons') in {'Red', 'Yellow', 'Green'}:
+                    energy[row.get('timestamp', '')] = row['spoons']
+        except FileNotFoundError:
+            pass
+        except (OSError, UnicodeError, csv.Error, StorageError):
+            unresolved.append('data/entries.csv')
+        for entry_id in legacy:
             row = self.new_record(entry_id, spoons=energy.get(entry_id, 'Unknown'))
             row['created_at'] = (f'{entry_id[:4]}-{entry_id[4:6]}-{entry_id[6:8]}T'
                                  f'{entry_id[9:11]}:{entry_id[11:13]}:{entry_id[13:15]}'
-                                 + (' (legacy local time; timezone unknown)' if len(entry_id) == 15 else '+00:00'))
-            if self.raw(entry_id).exists():
-                row['raw_hash'] = digest(read_text(self.raw(entry_id)))
-            if self.output(entry_id).exists():
-                row['state'] = 'legacy'
-            elif self.path(f'logs/failed_{entry_id}').exists():
-                row.update(state='failed', error='legacy_failure')
+                                 ' (legacy local time; timezone unknown)')
+            try:
+                raw = self.raw(entry_id)
+                if raw.exists():
+                    row['raw_hash'] = digest(read_text(raw))
+                if self.output(entry_id).exists():
+                    row['state'] = 'legacy'
+                elif self.path(f'logs/failed_{entry_id}').exists():
+                    row.update(state='failed', error='legacy_failure')
+            except (OSError, StorageError, UnicodeError):
+                unresolved.append(entry_id)
+                continue
             self.save(row)
+        return unresolved
 
-    def reconcile(self):
+    def reconcile_jobs(self, rows, worker_active, *, as_of=None):
+        if worker_active:
+            return
+        timestamp = as_of if as_of is not None else datetime.now(timezone.utc)
+        for row in rows:
+            if row['state'] not in {'running', 'queued'}:
+                continue
+            age = (timestamp - datetime.fromisoformat(row['updated_at'])).total_seconds()
+            if row['state'] == 'running' or age > 15:
+                row.update(state='failed', error='worker_interrupted')
+                self.save(row)
+
+    def reconcile(self, verify=True):
         """Call under archive lock. Never overwrite corrupt records or restart drafts."""
-        active = self.worker_active()
         rows, damaged = self.records()
+        if any(row['state'] in {'queued', 'running'} for row in rows):
+            self.reconcile_jobs(rows, self.worker_active())
         for row in rows:
             if row['state'] == 'capturing':
                 try:
                     with self.lock('capture-' + row['id'], blocking=False):
                         row.update(state='draft', error='capture_interrupted')
-                        if self.raw(row['id']).exists():
+                        try:
                             row['raw_hash'] = digest(read_text(self.raw(row['id'])))
+                        except (OSError, StorageError, UnicodeError):
+                            row.update(raw_hash='', error='capture_read_failed')
                         self.save(row)
                 except BusyError:
                     pass
-            age = (datetime.now(timezone.utc) - datetime.fromisoformat(row['updated_at'])).total_seconds()
-            if not active and (row['state'] == 'running' or (row['state'] == 'queued' and age > 15)):
-                row.update(state='failed', error='worker_interrupted')
-                self.save(row)
-            if row['state'] == 'complete':
+            if verify and row['state'] == 'complete':
                 try:
                     self.verified_output(row)
                 except (StorageError, OSError, UnicodeError):
@@ -275,12 +331,14 @@ class Store:
         for directory, dirs, files in os.walk(self.root, followlinks=False):
             for name in dirs + files:
                 path = Path(directory) / name
-                if path.is_symlink():
-                    issues.append('symbolic link')
+                label = plain(str(path.relative_to(self.root))).replace('\n', '?').replace('\t', '?')
+                mode = path.lstat().st_mode
+                if not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
+                    issues.append(f'{label} (symbolic link or special file)')
                     continue
-                expected = 0o700 if path.is_dir() else 0o600
-                if stat.S_IMODE(path.stat().st_mode) != expected:
-                    issues.append(str(path.relative_to(self.root)))
+                expected = 0o700 if stat.S_ISDIR(mode) else 0o600
+                if stat.S_IMODE(mode) != expected:
+                    issues.append(label)
                     if repair:
                         path.chmod(expected)
         return issues
