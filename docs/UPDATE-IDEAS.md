@@ -1,9 +1,7 @@
 # October 3 review — issue disposition
 
-The July review's “P0/P1/P2 complete” language was too strong. This ledger describes the new implementation, not passing-test evidence.
-All changes below are in the working tree. The full offline check suite (`bash tests/check.sh`),
-including all 40 Python unit tests and shell CLI smoke checks (`tests/test_cli.sh`), passes cleanly.
-Live-provider behavior, physical device dispatch timing, and accessibility validation remain separate unmeasured checks.
+This is the October 3, 2026 disposition of the July review. It describes the schema 2 work committed that day.
+See the [roadmap](../ROADMAP.md) for current verification and the [changelog](../changelog.md) for subsequent changes.
 
 | Finding | Implemented response |
 | --- | --- |
@@ -36,7 +34,7 @@ Live-provider behavior, physical device dispatch timing, and accessibility valid
 
 This is a personal accessibility tool. Clinical evaluation, provider agreements, license selection, and a private security-reporting destination
 cannot be established through code changes. They are not claimed complete or imposed as prerequisites for Ryan's personal use.
-No real journal data or provider was accessed during implementation; no install, migration of Ryan's archive, commit, push, or deployment occurred.
+The recorded implementation checks used temporary archives and synthetic model responses.
 
 Optional reflection styles, screening, multiple-patient use, enterprise integrations, semantic search, and MCP remain separate scope decisions.
 No automatic semantic safety classifier or crisis monitoring was added. Prompt instructions and structural checks are limited safeguards.

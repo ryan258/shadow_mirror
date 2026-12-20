@@ -4,8 +4,8 @@ Shadow Mirror is a personal CLI accessibility tool for capturing thoughts when t
 It accepts text from OS dictation, preserves originals locally, optionally produces neutral AI reflections asynchronously,
 and prepares selected-entry briefs that the user may choose to discuss with a clinician.
 
-The system should absorb organization work while preserving the user's agency. Energy settings adjust presentation:
-Red defers reflection, Yellow shows a bounded summary, and Green allows full read-only review. Intentional access to an original remains available.
+Energy settings adjust presentation. Red defers review, Yellow shows a bounded summary, and Green allows full review.
+Intentional access to an original remains available at every energy level.
 Short aliases, latest-entry defaults, voice-friendly choices, and text expanders are essential workflow features.
 No frequency goals, scores, streaks, interruption notifications, or complex dashboard are planned.
 
@@ -16,7 +16,5 @@ Briefs are selected, previewed local artifacts. The tool never automatically con
 Architecture: Bash launcher, Python standard library, private CSV/Markdown files. See [the canonical contract](docs/ARCHITECTURE.md).
 Voice capture/transcription remains in the user's existing OS tool. No web framework, database, model framework, or cloud sync is needed.
 
-The implementation is a personal prototype under active development. The offline test suite (`tests/check.sh`),
-covering 40 unit tests and CLI smoke checks, passes cleanly. Real-provider compatibility, assistive-technology behavior, and fatigue-day
-usability remain unverified for this revision.
-Therapeutic benefits are hypotheses, not demonstrated outcomes. No clinical, security-compliance, or commercial-readiness claim is made.
+The [roadmap](ROADMAP.md) records the implementation and verification status. A provider trial and on-device checks
+for assistive technology and fatigue-day usability remain separate from the offline suite.

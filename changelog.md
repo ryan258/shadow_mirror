@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — 2026-10-03
+## Unreleased — 2026-11-12
+
+- Added local draft finalization, clearer review selection and status, and feedback scoped to the reviewed output.
+- Hardened worker authorization, archive recovery, brief provenance, and archive deletion.
+- Clarified setup, recovery, and historical verification. Made installer collision reporting and shell check coverage more precise.
+- Offline verification of these changes is pending.
+
+## 2026-10-03 — schema 2
 
 - Reworked capture, storage, and jobs for private files, unique IDs, atomic output, preserved drafts, explicit state, and idempotent serialized processing.
 - Replaced external runtime packages with a bounded standard-library compatible API client; capture works without provider setup.

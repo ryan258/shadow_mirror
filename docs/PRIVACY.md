@@ -19,10 +19,12 @@ This does not audit whether your local model server itself forwards requests to 
 Remote mode requires HTTPS and a key. Changing endpoint/model after setup blocks further requests until the new destination is acknowledged.
 Provider retention, training, routing, jurisdiction, and contractual terms are not established by this application.
 
-`sm setup capture` disables future requests. Already transmitted text cannot be recalled. An in-flight result whose configuration was revoked
-is not published as completed. Previously captured thoughts are never sent merely because you enabled AI.
-Environment settings are literal values, never executed as code. They take precedence when nonempty. Do not put keys in shell command arguments,
-shared screenshots, bug reports, or committed files.
+`sm setup capture` revokes authorization for future attempts. A request already authorized by the worker may still reach its destination.
+After revocation, the worker withholds its result. Each setup gives new jobs a fresh authorization, including setup of the same destination again.
+Turning AI on applies to new captures. To process a previously saved thought, use `sm go`.
+The worker rechecks authorization before a retry. A timeout may occur after the provider has already received the first attempt.
+Nonempty shell variables take precedence over literal values in `.env`. Keep keys out of command arguments, shared screenshots, bug reports,
+and committed files.
 
 ## Local protection and limits
 
@@ -31,17 +33,19 @@ These permissions depend on filesystem/OS semantics; they do not protect against
 or someone with disk access. Use your existing OS screen lock, device encryption, and protected backup practices as appropriate.
 No separate password ritual or bespoke encryption system is added to everyday use.
 
-Backups are plaintext ZIP snapshots: originals, outputs, records, prompt versions, corrections, revisions, and brief artifacts.
-They exclude `.env`, settings/processing consent, legacy process logs, locks, and prior backup/restore folders. Their hashes detect corruption;
-they are not cryptographic signatures. Restore verifies all paths and hashes, rejects traversal/symlinks, and writes an isolated recovery folder.
-The restored archive defaults to capture-only. Restore is recovery for inspection/use, not an automatic merge into active history.
+Backups are plaintext ZIP snapshots of originals, outputs, records, prompt versions, corrections, revisions, and briefs.
+They preserve the inactive legacy prompt and history if present. Credentials, settings, logs, locks, the last-review pointer,
+pending deletion plans, and prior backup and restore folders stay out of the ZIP. Restore verifies paths and hashes before publishing an isolated
+capture-only archive. It preserves original bytes when verified ZIP contents contain damaged metadata or stale reflection provenance.
+Keep a copy of the ZIP on protected storage on another device for disk-loss recovery.
 
 Deletion is deliberate and previewed. It removes the selected local entry, dependent pattern records, associated corrections/revisions/briefs,
 and shared legacy logs; it removes the matching old history row and rebuilds the derived index.
 Backups, earlier restore folders, editor recovery files, operating-system snapshots, and copies you shared elsewhere remain.
 Filesystem deletion is not secure erasure. No claim of deleting already transmitted provider data is made.
-If deletion fails partway because the disk is unavailable or permissions changed, stop and use the backup/doctor information;
-there is no multi-file transactional rollback guarantee.
+If deletion stops partway, `sm doctor` identifies a pending operation. Run `sm delete ENTRY_ID` again to resume the approved plan.
+Local capture remains available during recovery. AI processing pauses while a deletion plan is pending.
+Older brief or scratch files without a usable source receipt require individual inspection. Doctor reports these files when it finds them.
 
 ## Existing installations
 
