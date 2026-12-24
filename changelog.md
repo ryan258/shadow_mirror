@@ -5,7 +5,7 @@
 - Added local draft finalization, clearer review selection and status, and feedback scoped to the reviewed output.
 - Hardened worker authorization, archive recovery, brief provenance, and archive deletion.
 - Clarified setup, recovery, and historical verification. Made installer collision reporting and shell check coverage more precise.
-- Offline verification of these changes is pending.
+- Verified with `bash tests/check.sh`: 57 Python regression tests, CLI smoke checks, shell syntax checks, and Git whitespace checks pass (ShellCheck unavailable in this environment).
 
 ## 2026-10-03 — schema 2
 

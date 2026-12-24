@@ -7,14 +7,15 @@ how these commands share local records.
 ## Verification and next actions
 
 The October 3, 2026 [schema 2 milestone](changelog.md) recorded a passing offline check at the time.
-Verification of the November 12 changes is pending. Run the CLI smoke check from the checkout.
+The offline check suite (`bash tests/check.sh`) passes for the current working state: 57 Python regression tests,
+CLI smoke checks (`tests/test_cli.sh`), shell syntax checks, and Git whitespace checks.
 
 ```bash
-bash tests/test_cli.sh
+bash tests/check.sh
 ```
 
-The full offline gate, `bash tests/check.sh`, includes shell checks, Python regressions, CLI smoke tests, and Git whitespace checks.
 The Python regressions use temporary archives and fake provider responses.
+ShellCheck was unavailable in this environment, so shell lint was skipped during `tests/check.sh`.
 
 - Try a synthetic capture, interruption, local draft save, review, and brief with your normal dictation and shortcuts.
 - Rehearse restoring a synthetic backup into an isolated folder on your device.
