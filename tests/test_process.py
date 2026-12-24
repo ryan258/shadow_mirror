@@ -19,7 +19,7 @@ import cli
 import lifecycle
 import model
 import process
-from storage import BusyError, StorageError, Store, atomic_write, digest, new_id, read_text
+from storage import StorageError, Store, atomic_write, digest, new_id, read_text
 
 RAW = 'I am worried about work. I need a little rest.'
 RESPONSE = dict(summary='Work is worrying you.', observed='You described worry about work.',
